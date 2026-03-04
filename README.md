@@ -193,6 +193,18 @@ python cuda_gpu_check.py
       └── (generated images go here)
 ```
 
+## Key Results
+
+**Figure 3: Comparison of conventional and ring deconvolution**
+
+![Deconvolution Results](images/fig3_comparison.png)
+
+*Corresponding to Fig. 3 in the main manuscript.*
+
+- **(a)** From left to right: the raw simulated image (Raw), the image reconstructed using conventional deconvolution (Conv. deconv), and the image reconstructed using ring deconvolution (Ring deconv).
+- **(b)** Comparison of the line profiles across the region of interest.
+- **(c)** Absolute error maps showing the difference between the noise-free ground truth and each respective reconstruction.
+
 ## License
 
 This project is licensed under the **MIT License**
