@@ -1,6 +1,6 @@
-# Light-sheet fluorescence meta-microscopy
+# All-metalens miniature light-sheet microscopy for volumetric fluorescence imaging
 
-A Python library for simulating and reconstructing spatially-varying blur in light-sheet fluorescence meta-microscopy using rotationally-symmetric optical aberrations. This package provides tools for PSF modeling, image convolution with spatially-varying PSFs, and image deconvolution using ring-based and conventional algorithms.
+A Python library for simulating and reconstructing spatially-varying blur in light-sheet fluorescence meta-microscopy using rotationally-symmetric optical aberrations. This package provides tools for PSF modeling, image convolution with spatially-varying PSFs, and image deconvolution using ring-based and conventional algorithms. This work is primarily adapted from **“Ring deconvolution microscopy: exploiting symmetry for efficient spatially varying aberration correction”** by Dr. Amit Kohli et al. at UC Berkeley [1].
 
 ## Overview
 
@@ -42,7 +42,7 @@ This library models these aberrations using **Seidel coefficients** and provides
    # Create virtual environment
    python3 -m venv .venv
    source .venv/bin/activate
-   
+
    # Install dependencies
    pip install -r requirements.txt
    ```
@@ -171,23 +171,23 @@ python cuda_gpu_check.py
   meta_LSFM/
   ├── README.md                          # This file
   ├── requirements.txt                   # Python dependencies
-  ├── setup-pyenv.sh                     # Automated setup 
-  ├── Makefile                           # Git workflow 
+  ├── setup-pyenv.sh                     # Automated setup
+  ├── Makefile                           # Git workflow
   ├── generate_psf.py                    # Generate test PSFs
-  ├── demo_simulation.py                 # Full workflow 
+  ├── demo_simulation.py                 # Full workflow
   ├── cuda_gpu_check.py                  # GPU diagnostics
   ├── image_processing/                  # Main package
   │   ├── __init__.py                   # Public API
   │   ├── blur.py                       # Forward models
-  │   ├── deblur.py                     # Reconstruction 
-  │   ├── calibrate.py                  # Calibration & PSF 
+  │   ├── deblur.py                     # Reconstruction
+  │   ├── calibrate.py                  # Calibration & PSF
   │   ├── utils.py                      # Utility functions
-  │   └── _src/                         # Internal 
-  │       ├── psf_model.py              # Physical PSF 
-  │       ├── polar_transform.py        # Rotational Fourier 
+  │   └── _src/                         # Internal
+  │       ├── psf_model.py              # Physical PSF
+  │       ├── polar_transform.py        # Rotational Fourier
   │       ├── util.py                   # Low-level utilities
   │       ├── gibson_lanni.py           # Fresnel diffraction
-  │       ├── opt.py                    # Optimization 
+  │       ├── opt.py                    # Optimization
   │       └── __init__.py
   └── demo/                             # Example outputs
       └── (generated images go here)
@@ -195,11 +195,11 @@ python cuda_gpu_check.py
 
 ## Key Results
 
-**Figure 3: Comparison of conventional and ring deconvolution**
+**Figure 4: Comparison of conventional and ring deconvolution**
 
 ![Deconvolution Results](images/fig3_comparison.png)
 
-*Corresponding to Fig. 3 in the main manuscript.*
+_Corresponding to Fig. 4 in the main manuscript._
 
 - **(a)** From left to right: the raw simulated image (Raw), the image reconstructed using conventional deconvolution (Conv. deconv), and the image reconstructed using ring deconvolution (Ring deconv).
 - **(b)** Comparison of the line profiles across the region of interest.
@@ -210,7 +210,7 @@ python cuda_gpu_check.py
 This project is licensed under the **MIT License**
 
 **Third-Party Code:**
-Portions of the codebase related to ring convolution and deconvolution are adapted from the `rdmpy` repository, which is also licensed under the MIT License (Copyright (c) 2025 Amit Kohli, Christian Foley).
+Portions of the codebase related to ring convolution and deconvolution are adapted from the `rdmpy` repository, which is also licensed under the MIT License (Copyright (c) 2022 Amit Kohli).
 
 ## Acknowledgments
 
@@ -218,7 +218,7 @@ This project builds upon excellent theoretical foundations and open-source imple
 
 **1. Journal Article**
 
-- **Reference:** Amit Kohli, Christian Foley, et al. (2025). "Ring deconvolution microscopy: exploiting symmetry for efficient spatially varying aberration correction". *Nature Methods*. [https://doi.org/10.1038/s41592-025-02684-5](https://doi.org/10.1038/s41592-025-02684-5)
+- **Reference:** Amit Kohli, et al. (2025). "Ring deconvolution microscopy: exploiting symmetry for efficient spatially varying aberration correction". _Nature Methods_. [https://doi.org/10.1038/s41592-025-02684-5](https://doi.org/10.1038/s41592-025-02684-5)
 - **License:** This article is licensed under a [Creative Commons Attribution 4.0 International License (CC BY 4.0)](http://creativecommons.org/licenses/by/4.0/).
 - **Modifications:** The original mathematical frameworks were studied and specifically adapted to integrate with the metasurface phase profiles and spatially-varying aberration models used in our LSFM system.
 
