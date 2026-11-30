@@ -1,62 +1,69 @@
 # All-metalens miniature light-sheet microscopy for volumetric fluorescence imaging
 
-A Python library for simulating and reconstructing spatially-varying blur in light-sheet fluorescence meta-microscopy using rotationally-symmetric optical aberrations. This package provides tools for PSF modeling, image convolution with spatially-varying PSFs, and image deconvolution using ring-based and conventional algorithms. This work is primarily adapted from **“Ring deconvolution microscopy: exploiting symmetry for efficient spatially varying aberration correction”** by Dr. Amit Kohli et al. at UC Berkeley [1].
+This repository contains the Python code for the study
+_All-metalens miniature light-sheet microscopy for volumetric fluorescence imaging_.
+
+The code models spatially varying point spread functions (PSFs), simulates
+image blur using ring convolution, and reconstructs fluorescence images
+using ring deconvolution and conventional Richardson–Lucy deconvolution.
 
 ## Overview
 
-Light-sheet fluorescence microscopy (LSFM) is a powerful imaging technique that uses a thin sheet of light to excite a sample. To achieve a more compact form factor and demonstrate imaging capabilities, this framework integrates meta-optical elements that are integrated into both the illumination and detection arms. However, such imaging systems inevitably exhibit spatially varying point spread functions (PSFs) due to complex optical aberrations.
+The microscope uses metalenses in both the illumination and detection arms.
+The simulation and reconstruction workflows model field-dependent aberrations
+using Seidel coefficients.
 
-This library models these aberrations using **Seidel coefficients** and provides a comprehensive computational pipeline to correct them. Key features include:
-
-- **PSF Generation**: Compute rotationally-symmetric PSFs from optical aberration parameters.
-- **Forward Model**: Simulate spatially-varying blur through efficient ring convolution.
-- **Image Reconstruction**: Recover high-quality images using spatially-varying ring deconvolution (rd-recon) or conventional Richardson-Lucy deconvolution (rl-recon).
-- **Calibration**: Extract precise Seidel coefficients from experimental calibration images.
+- **PSF modeling:** Computes spatially varying PSFs for a rotationally
+  symmetric imaging system. In the ring model, PSFs at the same field radius
+  are related by rotation.
+- **Forward simulation:** Simulates spatially varying blur using ring convolution.
+- **Image reconstruction:** Compares ring deconvolution with conventional
+  Richardson–Lucy deconvolution using a shift-invariant PSF.
+- **Calibration:** Estimates Seidel coefficients from experimental calibration images.
 
 ## Installation
 
-### The used setting
+These instructions are for Ubuntu or Debian and use Python 3.12.6.
 
-- Python 3.12.6
-- Pyenv
-- CUDA 12.x (optional, for GPU acceleration)
+Clone the repository and enter its directory.
 
-### Quick Setup (Ubuntu/Debian)
+```bash
+git clone https://github.com/NTU-OSL/meta_LSFM.git
+cd meta_LSFM
+```
 
-1. **Clone the repository**
+Choose one of the following setup methods.
 
-   ```bash
-   git clone meta_LSFM
-   cd meta_LSFM
-   ```
+### Option A: Set up with pyenv
 
-2. **Automatic setup with pyenv** (includes system dependencies), but you can also use **Conda** or other tools to construct your system
+```bash
+bash setup-pyenv.sh
+```
 
-   ```bash
-   ./setup-pyenv.sh
-   ```
+### Option B: Set up manually with pip
 
-3. **Manual setup with pip**
+With Python 3.12.6 available as `python3`, create a virtual environment
+and install the dependencies.
 
-   ```bash
-   # Create virtual environment
-   python3 -m venv .venv
-   source .venv/bin/activate
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-   # Install dependencies
-   pip install -r requirements.txt
-   ```
+The main dependencies include PyTorch, NumPy, SciPy, Matplotlib, Kornia,
+scikit-image, and Pillow. See [requirements.txt](requirements.txt)
+for the full list.
 
-### Dependencies
+## Key Modules
 
-Key dependencies (see `requirements.txt` for full list):
-
-- **torch** (with CUDA support): Core tensor operations and GPU acceleration
-- **numpy**, **scipy**: Numerical computing
-- **matplotlib**: Visualization
-- **kornia**: Computer vision operations
-- **scikit-image**: Image processing
-- **Pillow**: Image I/O
+| Module                                               | Functions and purpose                                                                                                                                                                                                  |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`blur.py`](image_processing/blur.py)                | `ring_convolve` simulates spatially varying blur. `ring_convolve_full` is the direct reference implementation. `sheet_convolve` models light-sheet defocus, and `convolve` performs standard 2D FFT-based convolution. |
+| [`deblur.py`](image_processing/deblur.py)            | `ring_deconvolve` performs spatially varying reconstruction. `deconvolve` performs conventional Richardson–Lucy reconstruction with a shift-invariant PSF.                                                             |
+| [`calibrate.py`](image_processing/calibrate.py)      | `get_rdm_psfs` generates PSFs. `calibrate_rdm` estimates Seidel coefficients from a calibration image, and `calibrate_sdm` provides experimental shift-dependent calibration.                                          |
+| [`psf_model.py`](image_processing/_src/psf_model.py) | Models PSFs and optical aberrations.                                                                                                                                                                                   |
+| [`util.py`](image_processing/_src/util.py)           | Provides utilities for subpixel shifts, cropping, padding, normalization, and visualization.                                                                                                                           |
 
 ## Quick Start
 
@@ -93,69 +100,6 @@ This script demonstrates the complete workflow:
 - `demo/gaussian_dots_conv.png`: Blurred image with noise
 - `demo/gaussian_dots_ring_deconv.png`: Ring deconvolution result
 - `demo/gaussian_dots_rl_deconv.png`: Richardson-Lucy result
-
-## Key Modules
-
-### `image_processing/blur.py`
-
-Implements forward models for spatially-varying blur:
-
-- `ring_convolve(obj, psf_data, patch_size=0, device)`: Ring convolution in Rotational Fourier Transform (RoFT) domain
-  - Fast, memory-efficient convolution with rotationally-symmetric PSF stacks
-  - Simulates blur at multiple radii simultaneously
-  - Supports patched processing for large images
-
-- `ring_convolve_full()`: Direct ring convolution (reference implementation)
-- `sheet_convolve()`: 3D convolution for light-sheet defocus variations
-- `convolve()`: Standard 2D FFT-based convolution
-
-### `image_processing/deblur.py`
-
-Image reconstruction algorithms:
-
-- `ring_deconvolve(blurred, psf_data, iters, device)`: Spatially-varying deconvolution
-  - Uses ring convolution in iterative algorithm
-  - Preserves rotationally-symmetric structure
-  - More accurate when PSF is rotationally symmetric
-
-- `deconvolve(blurred, psf_data, iters, device)`: Richardson-Lucy algorithm
-  - Standard iterative deconvolution for shift-invariant PSF
-  - Works with any PSF, but assumes same blur everywhere
-
-### `image_processing/calibrate.py`
-
-Calibration and PSF generation:
-
-- `get_rdm_psfs(seidel_coeffs, dim, model, device)`: Generate PSF stack
-  - `model="lri"`: Rotationally-invariant (fast, for simulation)
-  - `model="lsi"`: Shift-invariant (for standard deconvolution)
-  - Returns PSFs in Rotational Fourier Transform domain for efficiency
-
-- `calibrate_rdm(calibration_img, dim, device)`: Extract Seidel coefficients
-  - Requires a measured calibration image with known point sources
-  - Optimizes aberration parameters via gradient descent
-  - Returns 6 Seidel coefficients
-
-- `calibrate_sdm()`: Shift-dependent model calibration (experimental)
-
-### `image_processing/_src/psf_model.py`
-
-Physical PSF modeling using Seidel aberrations:
-
-- Fresnel diffraction propagation (Gibson-Lanni model)
-- Zernike polynomial aberration representation
-- Efficient vectorized PSF computation
-- Polar/Rotational Fourier Transform support
-
-### `image_processing/_src/util.py`
-
-Utility functions:
-
-- `shift_torch()`: Sub-pixel image shift via grid sampling (differentiable)
-- `crop_pad()`: Image cropping/padding
-- `center_crop()`: Center-aligned crop
-- `normalize()`: Min-max normalization
-- Visualization and debugging utilities
 
 ## Advanced Configuration
 
@@ -197,7 +141,7 @@ python cuda_gpu_check.py
 
 **Figure 4: Comparison of conventional and ring deconvolution**
 
-![Deconvolution Results](images/fig3_comparison.png)
+![Deconvolution Results](images/fig4_comparison.png)
 
 _Corresponding to Fig. 4 in the main manuscript._
 
@@ -207,22 +151,18 @@ _Corresponding to Fig. 4 in the main manuscript._
 
 ## License
 
-This project is licensed under the **MIT License**
-
-**Third-Party Code:**
-Portions of the codebase related to ring convolution and deconvolution are adapted from the `rdmpy` repository, which is also licensed under the MIT License (Copyright (c) 2022 Amit Kohli).
+The software is released under the MIT License. See [LICENSE](LICENSE)
+for the full license text and copyright notices.
 
 ## Acknowledgments
 
-This project builds upon excellent theoretical foundations and open-source implementations in the field of computational imaging. We would like to express our gratitude to the authors of Ring Deconvolution Microscopy for making their work publicly available:
+Parts of the ring convolution and deconvolution code were adapted from
+[RDMPy](https://github.com/apsk14/rdmpy) for the simulation and reconstruction
+workflows used in this study.
 
-**1. Journal Article**
+RDMPy's polar transform and Gibson–Lanni implementations were adapted from
+[polarTransform](https://github.com/addisonElliott/polarTransform) and
+[MicroscPSF-Py](https://github.com/MicroscPSF/MicroscPSF-Py), respectively.
 
-- **Reference:** Amit Kohli, et al. (2025). "Ring deconvolution microscopy: exploiting symmetry for efficient spatially varying aberration correction". _Nature Methods_. [https://doi.org/10.1038/s41592-025-02684-5](https://doi.org/10.1038/s41592-025-02684-5)
-- **License:** This article is licensed under a [Creative Commons Attribution 4.0 International License (CC BY 4.0)](http://creativecommons.org/licenses/by/4.0/).
-- **Modifications:** The original mathematical frameworks were studied and specifically adapted to integrate with the metasurface phase profiles and spatially-varying aberration models used in our LSFM system.
-
-**2. GitHub Repository**
-
-- **Source:** The core logical implementation was inspired by and adapted from the official Python repository: [apsk14/rdmpy](https://github.com/apsk14/rdmpy) by [@apsk14](https://github.com/apsk14).
-- **Modifications:** The original Python codebase was ported and modified to seamlessly integrate with our meta-optical forward models and data processing pipelines.
+Original method: Kohli et al., _Nature Methods_ **22**, 1311–1320 (2025).
+[DOI: 10.1038/s41592-025-02684-5](https://doi.org/10.1038/s41592-025-02684-5).
